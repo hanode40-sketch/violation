@@ -1105,7 +1105,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
   const IC={'معلّق':'🟡','محوّل للتحقيق':'✅','مغلق بدون إجراء':'⚪'};
   const cls=s=>'vs-s'+Math.max(0,ST.indexOf(s));
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const canEdit=NWAuth.role==='مدير'||NWAuth.role==='مشرف';
+  const canEdit=NWAuth.role==='مدير'||NWAuth.role==='مدير تنفيذي'||NWAuth.role==='مشرف';
 
   const panel=document.createElement('div'); panel.className='vs-panel';
   panel.innerHTML=`<div class="vs-head"><h3>📋 كل المحاضر وحالتها (من الشيت)</h3><button id="vs-refresh" type="button" style="font-size:13px">↻ تحديث</button></div>
