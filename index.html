@@ -539,9 +539,11 @@ async function uploadRecord(rec, photos, pdfBlob){
 // default date/time to now
 const dateInput=document.getElementById('report-date');
 const timeInput=document.getElementById('report-time');
+// التاريخ المحلي (توقيت الجهاز) — toISOString يعطي تاريخ غرينتش فيطلع تاريخ الأمس من 12 ل 3 الفجر
+function localISODate(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 (function setDefaults(){
   const now=new Date();
-  dateInput.value=now.toISOString().slice(0,10);
+  dateInput.value=localISODate(now);
   timeInput.value=now.toTimeString().slice(0,5);
 })();
 
@@ -847,7 +849,7 @@ document.getElementById('submit-form').addEventListener('click', ()=>{
   supervisorSigPad.clear();
   casePhotos=[]; renderPhotos();
   const now=new Date();
-  dateInput.value=now.toISOString().slice(0,10);
+  dateInput.value=localISODate(now);
   timeInput.value=now.toTimeString().slice(0,5);
 });
 
