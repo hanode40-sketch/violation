@@ -1323,5 +1323,96 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
   setTimeout(go,300);
 })();
 </script>
+<script>
+/* ===== NWWizard: يقسّم النموذج إلى خطوات (السابق / التالي) مع زر «عرض الكل» ===== */
+function NWWizard(o){
+  const root=document.querySelector(o.root); if(!root) return null;
+  const steps=[...root.querySelectorAll(o.steps)]; if(steps.length<2) return null;
+  const isEn=()=>{ try{ return typeof LANG!=='undefined'?LANG==='en':document.documentElement.lang==='en'; }catch(e){ return false; } };
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const KEY='nwWizardAll:'+(o.key||o.root);
+  let cur=0, all=false; try{ all=localStorage.getItem(KEY)==='1'; }catch(e){}
+  const R=o.root, st=document.createElement('style');
+  st.textContent=
+    '.nwz-hide{display:none!important}'+
+    R+'.nwz-on>[data-wz-step],'+R+'>.nwz-bar,'+R+'>.nwz-nav{grid-column:1/-1!important;width:100%;max-width:900px;justify-self:center;margin-inline:auto;box-sizing:border-box}'+
+    '.nwz-bar{margin-bottom:14px;background:var(--nw-card,#fff);border:1px solid var(--nw-line,#e3e5e8);border-radius:14px;padding:12px 14px;box-shadow:0 4px 14px rgba(10,25,55,.08)}'+
+    '.nwz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}'+
+    '.nwz-mode{background:none;border:1px solid var(--nw-line,#c9ccd1);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:inherit;white-space:nowrap}'+
+    '.nwz-dots{display:flex;gap:6px;margin-top:12px}'+
+    '.nwz-dot{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;cursor:pointer;font:inherit;color:var(--nw-muted,#777);padding:0}'+
+    '.nwz-dot span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--nw-soft,#eceef1);font-weight:800;font-size:14px}'+
+    '.nwz-dot small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}'+
+    '.nwz-dot.done span{background:#1fa855;color:#fff}.nwz-dot.on span{background:var(--nw-navy,#13274f);color:#fff;box-shadow:0 0 0 4px rgba(19,39,79,.15)}'+
+    '.nwz-dot.err span{background:#d93025;color:#fff}.nwz-dot.on small{color:var(--nw-ink,#111);font-weight:700}'+
+    '.nwz-nav{display:flex;gap:10px;margin:2px 0 16px}'+
+    '.nwz-nav button{flex:1;padding:14px;border-radius:12px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;border:1.5px solid var(--nw-line,#c9ccd1);background:var(--nw-card,#fff);color:var(--nw-ink,#13274f)}'+
+    '.nwz-nav .nwz-next{background:var(--nw-navy,#13274f);color:#fff;border-color:transparent}.nwz-nav button:disabled{opacity:.35;cursor:default}'+
+    '@media (max-width:600px){.nwz-dot small{display:none}.nwz-top{font-size:14px}}'+
+    '@media print{.nwz-bar,.nwz-nav{display:none!important}.nwz-hide{display:block!important}}';
+  document.head.appendChild(st);
+  const bar=document.createElement('div'); bar.className='nwz-bar'; steps[0].parentNode.insertBefore(bar,steps[0]);
+  const nav=document.createElement('div'); nav.className='nwz-nav'; steps[steps.length-1].after(nav);
+  steps.forEach((s,i)=>s.setAttribute('data-wz-step',i));
+  const title=i=>{ try{ return o.title(steps[i],isEn())||''; }catch(e){ return ''; } };
+  const hasErr=s=>!!(o.errSel&&s.querySelector(o.errSel));
+  function render(){
+    const E=isEn();
+    root.classList.toggle('nwz-on',!all);
+    steps.forEach((s,i)=>s.classList.toggle('nwz-hide',!all&&i!==cur));
+    bar.setAttribute('dir',E?'ltr':'rtl'); nav.setAttribute('dir',E?'ltr':'rtl');
+    bar.innerHTML=all
+      ? '<div class="nwz-top"><span>'+(E?'All sections':'كل الأقسام')+'</span><button type="button" class="nwz-mode">'+(E?'Step by step':'خطوة بخطوة')+'</button></div>'
+      : '<div class="nwz-top"><span>'+(E?'Step ':'الخطوة ')+(cur+1)+(E?' of ':' من ')+steps.length+' — <b>'+esc(title(cur))+'</b></span><button type="button" class="nwz-mode">'+(E?'Show all':'عرض الكل')+'</button></div>'+
+        '<div class="nwz-dots">'+steps.map((s,i)=>'<button type="button" class="nwz-dot'+(i===cur?' on':i<cur?' done':'')+(hasErr(s)?' err':'')+'" data-i="'+i+'" title="'+esc(title(i))+'"><span>'+(i+1)+'</span><small>'+esc(title(i))+'</small></button>').join('')+'</div>';
+    nav.style.display=all?'none':'';
+    nav.innerHTML=all?'':'<button type="button" class="nwz-prev"'+(cur===0?' disabled':'')+'>'+(E?'← Back':'→ السابق')+'</button>'+
+      (cur<steps.length-1?'<button type="button" class="nwz-next">'+(E?'Next →':'التالي ←')+'</button>':'');
+    if(o.submit) document.querySelectorAll(o.submit).forEach(b=>b.classList.toggle('nwz-hide',!all&&cur<steps.length-1));
+    setTimeout(()=>window.dispatchEvent(new Event('resize')),30);   // لوحات التوقيع والصور تعيد حساب مقاسها
+  }
+  function top(){ const y=bar.getBoundingClientRect().top+window.scrollY-90; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); }
+  function go(i,scroll){ i=Math.max(0,Math.min(steps.length-1,+i||0)); const ch=i!==cur; cur=i; render(); if(scroll!==false&&ch) top(); }
+  bar.addEventListener('click',e=>{
+    const d=e.target.closest('.nwz-dot'); if(d){ go(d.dataset.i); return; }
+    if(e.target.closest('.nwz-mode')){ all=!all; try{ localStorage.setItem(KEY,all?'1':'0'); }catch(_){} render(); top(); }
+  });
+  nav.addEventListener('click',e=>{ if(e.target.closest('.nwz-prev')) go(cur-1); else if(e.target.closest('.nwz-next')) go(cur+1); });
+  // رسالة «عبّ الحقل» تنقلك لخطوته تلقائياً
+  const origSIV=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(){
+    if(!all&&this.closest){ const s=this.closest('[data-wz-step]'); if(s&&root.contains(s)&&s.classList.contains('nwz-hide')) go(s.getAttribute('data-wz-step'),false); }
+    return origSIV.apply(this,arguments);
+  };
+  // تلوين الخطوة اللي فيها حقل ناقص
+  if(o.errSel) new MutationObserver(ms=>{ if(all||!ms.some(m=>!bar.contains(m.target)&&!nav.contains(m.target)&&!steps.includes(m.target))) return;
+    bar.querySelectorAll('.nwz-dot').forEach(d=>d.classList.toggle('err',hasErr(steps[+d.dataset.i]))); }).observe(root,{subtree:true,attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['lang','dir']});
+  render();
+  return {go,render,get step(){ return cur; }};
+}
+
+(function(){
+  const vf=document.getElementById('view-form'); if(!vf) return;
+  // نجمّع أقسام المحضر في 4 خطوات
+  const cards=[...vf.children].filter(e=>e.tagName==='DIV');
+  const byTitle=t=>cards.find(c=>{ const p=c.querySelector(':scope>.section-title'); return p&&p.textContent.indexOf(t)>-1; });
+  const G=[
+    {ar:'البيانات والسائق',en:'Details & driver',els:[cards[0],byTitle('بيانات السائق')]},
+    {ar:'نوع المخالفة',en:'Violation type',els:[byTitle('نوع المخالفة')]},
+    {ar:'الوصف والصور',en:'Description & photos',els:[byTitle('وصف المخالفة'),byTitle('صور الحالة')]},
+    {ar:'التواقيع',en:'Signatures',els:[byTitle('السائق <')||byTitle('4-'),byTitle('المشرف'),cards.find(c=>/إقرار/.test(c.textContent))]}];
+  if(G.some(g=>g.els.some(e=>!e))) return;   // شكل الصفحة تغيّر — نخليها بدون خطوات
+  G.forEach(g=>{ const w=document.createElement('div'); w.className='nwz-grp'; w.dataset.ar=g.ar; w.dataset.en=g.en; g.els[0].before(w); g.els.forEach(e=>w.appendChild(e)); });
+  const st=document.createElement('style'); st.textContent='.nwz-grp{display:block}.nwz-grp>div{margin-bottom:16px}'; document.head.appendChild(st);
+  const W=NWWizard({root:'#view-form', steps:':scope>.nwz-grp', submit:'#submit-form', key:'violation', title:(s,en)=>en?s.dataset.en:s.dataset.ar});
+  if(!W) return;
+  const fe=document.getElementById('form-error'), ve=document.getElementById('viol-error'), ok=document.getElementById('form-success');
+  const stepOf=t=>/السائق والرقم|driver name/i.test(t)?0:/مخالفة أخرى|Other/i.test(t)?1:/صورة|photo/i.test(t)?2:/المشرف|توقيع|supervisor|sign/i.test(t)?3:-1;
+  if(fe) new MutationObserver(()=>{ if(fe.style.display!=='none'&&fe.textContent){ const i=stepOf(fe.textContent); if(i>-1&&i!==W.step) W.go(i); } }).observe(fe,{attributes:true,childList:true,characterData:true,subtree:true});
+  if(ve) new MutationObserver(()=>{ if(ve.style.display!=='none'&&W.step!==1) W.go(1); }).observe(ve,{attributes:true,attributeFilter:['style']});
+  if(ok) new MutationObserver(()=>{ if(ok.style.display!=='none') W.go(0,false); }).observe(ok,{attributes:true,attributeFilter:['style']});
+})();
+</script>
 </body>
 </html>
