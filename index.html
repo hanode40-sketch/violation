@@ -213,7 +213,7 @@
 </div>
 
 <div style="background:var(--surface-2);border-radius:12px;border:1px solid var(--border);padding:1.25rem;margin-bottom:16px">
-  <p class="section-title">صور الحالة <span style="font-weight:400;font-size:12px;color:var(--text-muted)">Case Photos (اختياري — حتى 4 صور)</span></p>
+  <p class="section-title" id="photo-title">صور الحالة <span style="color:var(--text-danger,#dc2626)">*</span> <span style="font-weight:400;font-size:12px;color:var(--text-muted)">Case Photos (إلزامي — صورة واحدة على الأقل، حتى 4 صور)</span></p>
   <div class="photo-btns">
     <label class="pbtn">📷 التقاط صورة<input type="file" id="photo-camera" accept="image/*" capture="environment" hidden></label>
     <label class="pbtn">🖼️ من المعرض<input type="file" id="photo-gallery" accept="image/*" multiple hidden></label>
@@ -789,6 +789,12 @@ document.getElementById('submit-form').addEventListener('click', ()=>{
     formErr.style.display='block';
     return;
   }
+  if(!casePhotos.length){   // الصور إلزامية — ما ينحفظ محضر بدون صورة
+    formErr.textContent='الرجاء إضافة صورة واحدة على الأقل للمحضر (صور الحالة)';
+    formErr.style.display='block';
+    const pt=document.getElementById('photo-title'); if(pt) pt.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
 
   const violations=checked.map(c=>{
     if(c.id==='v7') return {ar:'مخالفة أخرى', en:'Other Violation', detail:otherText};
@@ -1237,7 +1243,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
     'محضر مخالفة وعدم اتباع التعليمات':'Violation & Non-Compliance Report','محضر جديد':'New report','سجل المحاضر':'Reports log','اختر الموقع':'Select location',
     'يُعبّى تلقائياً أو يدوياً':'Auto-filled or entered manually','يُعبّى تلقائياً':'Auto-filled','مثال: ':'e.g. ','اكتب المخالفة الأخرى هنا':'Describe the other violation here',
     'الرجاء اختيار نوع مخالفة واحد على الأقل':'Please select at least one violation type','وصف تفصيلي للمخالفة...':'Detailed description of the violation...',
-    'ملاحظات إضافية (اختياري)':'Additional remarks (optional)','اختياري — حتى 4 صور':'optional — up to 4 photos','التقاط صورة':'Take photo','من المعرض':'From gallery',
+    'ملاحظات إضافية (اختياري)':'Additional remarks (optional)','اختياري — حتى 4 صور':'optional — up to 4 photos','إلزامي — صورة واحدة على الأقل، حتى 4 صور':'required — at least 1 photo, up to 4','الرجاء إضافة صورة واحدة على الأقل للمحضر (صور الحالة)':'Please add at least one photo to the report (Case Photos)','التقاط صورة':'Take photo','من المعرض':'From gallery',
     'مسح التوقيع':'Clear signature','ابحث بالرقم الوظيفي أو الاسم':'Search by employee ID or name',
     'معدّ المحضر هو الموظف المسجّل دخول ولا يمكن تغييره.':'The report is prepared by the signed-in employee and cannot be changed.',
     'تم حفظ المحضر بنجاح':'Report saved successfully','حفظ المحضر':'Save report','شيت المحاضر':'Reports sheet','رفع غير المرفوعة':'Upload pending',
