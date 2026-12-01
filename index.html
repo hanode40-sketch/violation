@@ -63,7 +63,7 @@
   html[data-theme="dark"] .section-title { color:#9ec1ff; border-bottom-color:#6b9cff; }
   html[data-theme="dark"] .wrap div[style*="border-radius:12px"], html[data-theme="dark"] #empty-msg { background:rgba(22,28,40,.94) !important; border-color:rgba(255,255,255,.08) !important; box-shadow:0 6px 18px rgba(0,0,0,.4); }
   html[data-theme="dark"] .wrap div[style*="#FFF8E1"] { background:#3a2e12 !important; border-color:#6b5520 !important; }
-  html[data-theme="dark"] #drv-suggestions, html[data-theme="dark"] #supervisor-suggestions { background:#151c2b !important; border-color:var(--border-strong) !important; }
+  html[data-theme="dark"] .nw-dd, html[data-theme="dark"] #drv-suggestions, html[data-theme="dark"] #supervisor-suggestions { background:#151c2b !important; border-color:var(--border-strong) !important; }
   html[data-theme="dark"] canvas { background:#f1f5f9 !important; }
   html[data-theme="dark"] .wrap > div:first-child img { background:rgba(255,255,255,.88); }
   html[data-theme="dark"] .sync-no { background:#3a1e22; }
@@ -146,8 +146,8 @@
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px">
     <div style="position:relative">
       <label class="bilabel">رقم الإقامة <span class="en">Iqama Number</span></label>
-      <input id="drv-id" type="text" placeholder="مثال: 2xxxxxxxxx" autocomplete="off" style="width:100%;box-sizing:border-box"/>
-      <div id="drv-suggestions" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-top:none;border-radius:0 0 var(--radius) var(--radius);max-height:220px;overflow-y:auto;box-shadow:0 4px 10px rgba(0,0,0,0.08)"></div>
+      <input id="drv-id" type="text" placeholder="اختر من القائمة أو اكتب الرقم / الاسم ▾" autocomplete="off" style="width:100%;box-sizing:border-box"/>
+      <div id="drv-suggestions" class="nw-dd" style="display:none;max-height:300px;overflow-y:auto;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-top:none;border-radius:0 0 var(--radius) var(--radius);max-height:220px;overflow-y:auto;box-shadow:0 4px 10px rgba(0,0,0,0.08)"></div>
     </div>
     <div>
       <label class="bilabel">اسم السائق <span class="en">Driver Name</span></label>
@@ -159,14 +159,14 @@
       <label class="bilabel">الرقم الوظيفي <span class="en">Employee ID</span></label>
       <input id="drv-empid" type="text" placeholder="يُعبّى تلقائياً" style="width:100%;box-sizing:border-box"/>
     </div>
-    <div>
+    <div style="position:relative">
       <label class="bilabel">المسار / الرحلة <span class="en">Route / Trip</span></label>
-      <input id="drv-trip" type="text" placeholder="مثال: NW15-O-1" style="width:100%;box-sizing:border-box"/>
+      <input id="drv-trip" type="text" placeholder="اختر من القائمة أو اكتب ▾" autocomplete="off" style="width:100%;box-sizing:border-box"/>
     </div>
   </div>
-  <div style="margin-top:12px">
+  <div style="margin-top:12px;position:relative">
     <label class="bilabel">رقم الحافلة <span class="en">Bus No.</span></label>
-    <input id="bus-no" type="text" placeholder="رقم الحافلة" style="width:100%;box-sizing:border-box"/>
+    <input id="bus-no" type="text" placeholder="اختر من القائمة أو اكتب ▾" autocomplete="off" style="width:100%;box-sizing:border-box"/>
   </div>
   <p id="drv-status" style="font-size:12px;color:var(--text-muted);margin:8px 0 0"></p>
 </div>
@@ -576,9 +576,8 @@ function applyDriverInfo(rec){
 }
 function hideSuggestions(){ suggestBox.style.display='none'; suggestBox.innerHTML=''; }
 function renderSuggestions(query){
-  if(!query){ hideSuggestions(); return; }
-  const ql=query.toLowerCase();
-  const matches=DRIVER_DATA.filter(r=>r[0].includes(query)||r[2].toLowerCase().includes(ql)).slice(0,8);
+  const ql=(query||'').toLowerCase();
+  const matches=(query?DRIVER_DATA.filter(r=>r[0].includes(query)||r[2].toLowerCase().includes(ql)):DRIVER_DATA.slice().sort((a,b)=>a[2].localeCompare(b[2]))).slice(0,60);
   if(matches.length===0){ hideSuggestions(); return; }
   suggestBox.innerHTML=matches.map(r=>
     `<div class="drv-suggestion" data-iqama="${r[0]}" style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)">
@@ -595,6 +594,7 @@ function renderSuggestions(query){
       const rec=DRIVER_DB[iqama];
       if(rec) applyDriverInfo(rec);
       hideSuggestions();
+      idInput.dispatchEvent(new Event('nw-picked'));
     });
     el.addEventListener('mouseenter',()=>{ el.style.background='var(--surface-1)'; });
     el.addEventListener('mouseleave',()=>{ el.style.background=''; });
@@ -618,6 +618,63 @@ idInput.addEventListener('blur',()=>{ setTimeout(hideSuggestions,100); });
 document.addEventListener('click',(e)=>{
   if(e.target!==idInput && !suggestBox.contains(e.target)) hideSuggestions();
 });
+
+
+// ---------- قوائم منسدلة: الرحلة ورقم الحافلة ----------
+const BUS_DATA=[["4001","3879","VIP"],["4002","3880","VIP"],["4003","3884","VIP"],["4004","3885","VIP"],["4005","3886","VIP"],["4006","3887","VIP"],["4007","3888","VIP"],["4008","3889","VIP"],["4009","3890","VIP"],["4010","3891","VIP"],["4011","3892","VIP"],["4012","3893","VIP"],["4013","3894","VIP"],["4014","3895","VIP"],["4015","3896","VIP"],["4101","3814","STD"],["4102","3815","STD"],["4103","3824","STD"],["4104","3825","STD"],["4105","3826","STD"],["4106","3827","STD"],["4107","3828","STD"],["4108","3829","STD"],["4109","3830","STD"],["4110","3831","STD"],["4111","3832","STD"],["4112","3833","STD"],["4113","3834","STD"],["4114","3835","STD"],["4115","3836","STD"],["4116","3837","STD"],["4117","3838","STD"],["4118","3839","STD"],["4119","3840","STD"],["4120","3841","STD"],["4121","3842","STD"],["4122","3843","STD"],["4123","3844","STD"],["4124","3845","STD"],["4125","3846","STD"],["4126","3847","STD"],["4127","3848","STD"],["4128","3849","STD"],["4129","3850","STD"],["4130","3851","STD"],["4131","3852","STD"],["4132","3853","STD"],["4133","3855","STD"],["4134","3856","STD"],["4135","3857","STD"],["4136","3858","STD"],["4137","3859","STD"],["4138","3860","STD"],["4139","3861","STD"],["4140","3862","STD"],["4141","3863","STD"],["4142","3897","STD"],["4143","3898","STD"],["4144","3899","STD"],["4145","3900","STD"],["4146","3901","STD"],["4147","3902","STD"],["4148","3903","STD"],["4149","3904","STD"],["4150","3905","STD"],["4151","3906","STD"],["4152","3907","STD"],["4153","3908","STD"],["4154","3909","STD"],["4155","3910","STD"],["4156","3911","STD"],["4157","3912","STD"],["4158","3913","STD"],["4201","3801","WCR"],["4202","3802","WCR"],["4203","3803","WCR"],["4204","3804","WCR"],["4205","3805","WCR"],["4206","3806","WCR"],["4207","3807","WCR"],["4208","3808","WCR"],["4209","3809","WCR"],["4210","3810","WCR"],["4211","3811","WCR"],["4212","3812","WCR"],["4213","3813","WCR"],["4214","3816","WCR"],["4215","3817","WCR"],["4216","3818","WCR"],["4217","3819","WCR"],["4218","3820","WCR"],["4219","3821","WCR"],["4220","3822","WCR"],["4221","3823","WCR"],["4222","3854","WCR"],["4223","3864","WCR"],["4224","3865","WCR"],["4225","3866","WCR"],["4226","3867","WCR"],["4227","3868","WCR"],["4228","3869","WCR"],["4229","3870","WCR"],["4230","3871","WCR"],["4231","3872","WCR"],["4232","3873","WCR"],["4233","3874","WCR"],["4234","3875","WCR"],["4235","3876","WCR"],["4236","3877","WCR"],["4237","3878","WCR"],["4238","3881","WCR"],["4239","3882","WCR"],["4240","3883","WCR"],["4241","3914","WCR"],["4242","3915","WCR"],["4243","3916","WCR"],["4244","3917","WCR"],["4245","3918","WCR"],["4246","3919","WCR"],["4247","3920","WCR"],["4248","3921","WCR"],["4249","3922","WCR"],["4250","3923","WCR"],["4301","9908","WCR"],["4302","9904","WCR"],["4303","9909","WCR"],["4304","9996","WCR"],["4305","9913","WCR"],["4306","9918","WCR"],["4307","9993","WCR"],["4308","9901","WCR"],["4309","9910","WCR"],["4310","9914","WCR"],["4311","9903","WCR"],["4312","9919","WCR"],["4313","9994","WCR"],["4314","9902","WCR"],["4315","9906","WCR"],["4316","9912","WCR"],["4317","9916","WCR"],["4318","9907","WCR"],["4319","9990","WCR"],["4320","9997","WCR"],["4321","9991","WCR"],["4322","9998","WCR"],["4323","9917","WCR"],["4324","9992","WCR"],["4325","9999","WCR"],["4326","9905","WCR"],["4327","9911","WCR"],["4328","9915","WCR"],["4329","9920","WCR"],["4330","9995","WCR"]];   // [رقم الحافلة، اللوحة، النوع] — نفس قائمة برنامج مسار الرحلة
+const nwEsc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function nwCombo(input,items,onPick){
+  const box=document.createElement('div'); box.className='nw-dd';
+  box.style.cssText='display:none;position:absolute;top:100%;left:0;right:0;z-index:20;background:#fff;border:1px solid var(--border-strong);border-top:none;border-radius:0 0 var(--radius) var(--radius);max-height:300px;overflow-y:auto;box-shadow:0 8px 20px rgba(0,0,0,.12)';
+  input.parentNode.appendChild(box);
+  const hide=()=>{ box.style.display='none'; };
+  function show(){
+    const L=items(input.value.trim()); if(!L.length){ hide(); return; }
+    box.innerHTML=L.map(x=>x.head?`<div style="padding:6px 10px;font-size:11px;font-weight:700;color:var(--text-muted);background:var(--surface-1)">${nwEsc(x.head)}</div>`
+      :`<div class="nw-opt" data-v="${nwEsc(x.v)}" style="padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)"><div style="font-weight:600">${x.star?'⭐ ':''}<bdi>${nwEsc(x.v)}</bdi></div>${x.sub?`<div style="color:var(--text-secondary);font-size:12px">${nwEsc(x.sub)}</div>`:''}</div>`).join('');
+    box.style.display='block';
+  }
+  box.addEventListener('mousedown',e=>{ const o=e.target.closest('.nw-opt'); if(!o) return; e.preventDefault(); input.value=o.dataset.v; hide(); if(onPick) onPick(o.dataset.v); });
+  box.addEventListener('mouseover',e=>{ box.querySelectorAll('.nw-opt').forEach(o=>o.style.background=o.contains(e.target)?'var(--surface-1)':''); });
+  input.addEventListener('focus',show); input.addEventListener('input',show); input.addEventListener('blur',()=>setTimeout(hide,120));
+  return {show,hide};
+}
+// الرحلات من جدول الرحلات المرفوع (نفس برنامج مسار الرحلة)
+let NW_TRIPS=[], NW_MINE=[];
+function nwSetTrips(trips){ NW_TRIPS=(trips||[]).filter(t=>t&&t.trip); }
+try{ const c=JSON.parse(localStorage.getItem('nwSched1')||'null'); if(c) nwSetTrips(c.trips); }catch(_){}
+if(window.NWAuth&&NWAuth.call) NWAuth.call('scheduleGet',{}).then(j=>{ if(j&&j.ok&&j.trips&&j.trips.length) nwSetTrips(j.trips); }).catch(()=>{});
+const tripSub=t=>[t.fr&&t.to?t.fr+' → '+t.to:'',t.t0||''].filter(Boolean).join(' · ');
+const tripInput=document.getElementById('drv-trip'), busInput=document.getElementById('bus-no');
+nwCombo(tripInput,q=>{
+  const ql=q.toLowerCase(), hit=t=>!q||t.trip.toLowerCase().includes(ql)||String(t.fr||'').toLowerCase().includes(ql)||String(t.to||'').toLowerCase().includes(ql);
+  const mine=NW_MINE.filter(hit).map(t=>({v:t.trip,sub:tripSub(t),star:1}));
+  const rest=NW_TRIPS.filter(t=>hit(t)&&!NW_MINE.some(m=>m.trip===t.trip)).slice(0,80).map(t=>({v:t.trip,sub:tripSub(t)}));
+  return (mine.length?[{head:'رحلات هذا السائق في تاريخ المحضر (حسب الروستر)'}].concat(mine,rest.length?[{head:'كل الرحلات'}]:[]):[]).concat(rest);
+},v=>nwFillBus(v));
+nwCombo(busInput,q=>BUS_DATA.filter(b=>!q||b[0].includes(q)||b[1].includes(q)).slice(0,120).map(b=>({v:b[0],sub:'لوحة '+b[1]+(b[2]?' · '+b[2]:'')})));
+// بعد اختيار السائق: نجيب رحلاته من روستر تاريخ المحضر ونعبّي الرحلة والحافلة لو فاضية
+let NW_BUSES={};
+async function nwDriverTrips(){
+  NW_MINE=[]; const iq=idInput.value.trim(), d=dateInput.value; if(!iq||!d||!window.NWAuth||!NWAuth.call) return;
+  try{
+    const [r,s]=await Promise.all([NWAuth.call('rosterGet',{date:d}),NWAuth.call('routeDay',{date:d}).catch(()=>null)]);
+    NW_BUSES=(s&&s.ok&&s.buses)||{};
+    const rows=((r&&r.ok&&r.rows)||[]).filter(x=>String(x[1])===iq||String(x[2])===iq);
+    const duties=new Set(rows.map(x=>(NW_TRIPS.find(t=>t.trip===String(x[0]))||{}).duty).filter(Boolean));
+    NW_MINE=NW_TRIPS.filter(t=>duties.has(t.duty));
+    rows.forEach(x=>{ if(!NW_MINE.some(t=>t.trip===String(x[0]))) NW_MINE.push({trip:String(x[0])}); });
+    if(NW_MINE.length&&!tripInput.value.trim()){ tripInput.value=NW_MINE[0].trip; nwFillBus(NW_MINE[0].trip);
+      statusEl.textContent+=' — الرحلة من روستر '+d.split('-').reverse().join('/')+' (تقدر تغيّرها من القائمة)'; }
+  }catch(_){}
+}
+function nwFillBus(trip){
+  if(busInput.value.trim()) return; const t=NW_TRIPS.find(x=>x.trip===trip), b=t&&NW_BUSES[t.duty];
+  if(b&&b[0]) busInput.value=b[0];
+}
+idInput.addEventListener('nw-picked',nwDriverTrips);
+idInput.addEventListener('change',()=>{ if(DRIVER_DB[idInput.value.trim()]) nwDriverTrips(); });
+dateInput.addEventListener('change',()=>{ if(idInput.value.trim()) nwDriverTrips(); });
 
 // ---------- Supervisor search ----------
 let selectedSupervisor=null;
@@ -1243,7 +1300,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
     'محضر مخالفة وعدم اتباع التعليمات':'Violation & Non-Compliance Report','محضر جديد':'New report','سجل المحاضر':'Reports log','اختر الموقع':'Select location',
     'يُعبّى تلقائياً أو يدوياً':'Auto-filled or entered manually','يُعبّى تلقائياً':'Auto-filled','مثال: ':'e.g. ','اكتب المخالفة الأخرى هنا':'Describe the other violation here',
     'الرجاء اختيار نوع مخالفة واحد على الأقل':'Please select at least one violation type','وصف تفصيلي للمخالفة...':'Detailed description of the violation...',
-    'ملاحظات إضافية (اختياري)':'Additional remarks (optional)','اختياري — حتى 4 صور':'optional — up to 4 photos','إلزامي — صورة واحدة على الأقل، حتى 4 صور':'required — at least 1 photo, up to 4','الرجاء إضافة صورة واحدة على الأقل للمحضر (صور الحالة)':'Please add at least one photo to the report (Case Photos)','التقاط صورة':'Take photo','من المعرض':'From gallery',
+    'ملاحظات إضافية (اختياري)':'Additional remarks (optional)','اختياري — حتى 4 صور':'optional — up to 4 photos','اختر من القائمة أو اكتب الرقم / الاسم ▾':'Pick from the list or type Iqama / name ▾','اختر من القائمة أو اكتب ▾':'Pick from the list or type ▾','رحلات هذا السائق في تاريخ المحضر (حسب الروستر)':"This driver's trips on the report date (roster)",'كل الرحلات':'All trips','لوحة ':'Plate ',' — الرحلة من روستر ':' — trip from the roster of ',' (تقدر تغيّرها من القائمة)':' (you can change it from the list)','إلزامي — صورة واحدة على الأقل، حتى 4 صور':'required — at least 1 photo, up to 4','الرجاء إضافة صورة واحدة على الأقل للمحضر (صور الحالة)':'Please add at least one photo to the report (Case Photos)','التقاط صورة':'Take photo','من المعرض':'From gallery',
     'مسح التوقيع':'Clear signature','ابحث بالرقم الوظيفي أو الاسم':'Search by employee ID or name',
     'معدّ المحضر هو الموظف المسجّل دخول ولا يمكن تغييره.':'The report is prepared by the signed-in employee and cannot be changed.',
     'تم حفظ المحضر بنجاح':'Report saved successfully','حفظ المحضر':'Save report','شيت المحاضر':'Reports sheet','رفع غير المرفوعة':'Upload pending',
