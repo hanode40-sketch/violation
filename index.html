@@ -108,7 +108,7 @@
 <p style="text-align:center;font-size:13px;color:var(--text-muted);margin:0 0 20px">Violation &amp; Non-Compliance Report</p>
 
 <div style="display:flex;gap:8px;margin-bottom:1rem">
-  <button id="tab-form" style="flex:1;font-weight:600">محضر جديد</button>
+  <button id="tab-form" class="nw-w" style="flex:1;font-weight:600">محضر جديد</button>
   <button id="tab-admin" style="flex:1">سجل المحاضر</button>
 </div>
 
@@ -263,7 +263,7 @@
       <button id="sheet-btn" style="font-size:13px">📊 شيت المحاضر</button>
       <button id="sync-all-btn" style="font-size:13px;display:none">⬆ رفع غير المرفوعة</button>
       <button id="export-btn" style="font-size:13px">تصدير Excel</button>
-      <button id="delete-all-btn" style="font-size:13px;color:var(--text-danger);border-color:var(--border-danger)">حذف الكل</button>
+      <button id="delete-all-btn" class="nw-d" style="font-size:13px;color:var(--text-danger);border-color:var(--border-danger)">حذف الكل</button>
     </div>
   </div>
   <div id="records-wrap" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -964,7 +964,7 @@ function loadRecords(){
       <div style="display:flex;justify-content:flex-end;gap:8px">
         ${rec.synced?'':`<button class="sync-record-btn" data-record-key="${rec.recordId}" style="font-size:12px">⬆ رفع للشيت</button>`}
         <button class="pdf-record-btn" data-record-key="${rec.recordId}" style="font-size:12px">تحميل PDF</button>
-        <button class="delete-record-btn" data-record-key="${rec.recordId}" style="font-size:12px;color:var(--text-danger);border-color:var(--border-danger)">حذف</button>
+        <button class="delete-record-btn nw-d" data-record-key="${rec.recordId}" style="font-size:12px;color:var(--text-danger);border-color:var(--border-danger)">حذف</button>
       </div>
     `;
     wrap.appendChild(card);
@@ -1170,7 +1170,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
   const IC={'معلّق':'🟡','محوّل للتحقيق':'✅','مغلق بدون إجراء':'⚪'};
   const cls=s=>'vs-s'+Math.max(0,ST.indexOf(s));
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const canEdit=NWAuth.role==='مدير'||NWAuth.role==='مدير تنفيذي'||NWAuth.role==='مشرف';
+  const canEdit=(NWAuth.role==='مدير'||NWAuth.role==='مدير تنفيذي'||NWAuth.role==='مشرف')&&(!NWAuth.canWrite||NWAuth.canWrite());
 
   const panel=document.createElement('div'); panel.className='vs-panel';
   panel.innerHTML=`<div class="vs-head"><h3>📋 كل المحاضر وحالتها (من الشيت)</h3><button id="vs-refresh" type="button" style="font-size:13px">↻ تحديث</button></div>
@@ -1375,7 +1375,9 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
   var ta=document.getElementById('tab-admin'), tf=document.getElementById('tab-form');
   if(ta) ta.addEventListener('click',function(){ setLogHash(true); });
   if(tf) tf.addEventListener('click',function(){ setLogHash(false); });
-  function go(){ if(location.hash==='#log' && ta && document.getElementById('view-admin').style.display==='none') ta.click(); }
+  // صلاحية «عرض»: ما فيه محضر جديد — يفتح السجل مباشرة
+  var RO=document.documentElement.classList.contains('nw-ro');
+  function go(){ if((location.hash==='#log'||RO) && ta && document.getElementById('view-admin').style.display==='none') ta.click(); }
   window.addEventListener('hashchange',go);
   setTimeout(go,300);
 })();
