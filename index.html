@@ -485,7 +485,7 @@ async function generatePDF(rec, opts){
     const pageW=210, pageH=297;
     let w=pageW, h=canvas.height*pageW/canvas.width;
     if(h>pageH){ w=w*pageH/h; h=pageH; }   // keep it on one page
-    pdf.addImage(canvas.toDataURL('image/jpeg',0.95),'JPEG',(pageW-w)/2,0,w,h);
+    pdf.addImage(canvas.toDataURL('image/jpeg',0.82),'JPEG',(pageW-w)/2,0,w,h);
     if(rec.photos && rec.photos.length){
       box.innerHTML=buildPhotosPageHtml(rec, logoSrc);
       await Promise.all(Array.from(box.querySelectorAll('img')).map(img=> img.complete ? null : new Promise(r=>{img.onload=img.onerror=r;})));
@@ -493,7 +493,7 @@ async function generatePDF(rec, opts){
       let w2=pageW, h2=c2.height*pageW/c2.width;
       if(h2>pageH){ w2=w2*pageH/h2; h2=pageH; }
       pdf.addPage();
-      pdf.addImage(c2.toDataURL('image/jpeg',0.9),'JPEG',(pageW-w2)/2,0,w2,h2);
+      pdf.addImage(c2.toDataURL('image/jpeg',0.8),'JPEG',(pageW-w2)/2,0,w2,h2);
     }
     const safeName=(rec.driverName||'driver').replace(/[\\/:*?"<>|]/g,'').trim();
     const blob=pdf.output('blob');
@@ -515,7 +515,13 @@ async function uploadRecord(rec, photos, pdfBlob){
   const lite = Object.assign({}, rec, {driverSigned: !!rec.driverSignature});
   delete lite.driverSignature; delete lite.supervisorSignature; delete lite.photos;
   const body = NWAuth.attach({action:'save', record:lite, photos:photos||[], pdf: await blobToBase64(pdfBlob)});
-  const r = await fetch(VIOLATION_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  // الشبكة في الجوال تنقطع أحياناً («Load failed») — نعيد المحاولة تلقائياً مرتين قبل ما نعلن الفشل
+  const payload=JSON.stringify(body); let r, lastErr;
+  for(let k=0;k<3;k++){
+    try{ r = await fetch(VIOLATION_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload}); break; }
+    catch(e){ lastErr=e; if(k<2) await new Promise(ok=>setTimeout(ok,3000*(k+1))); }
+  }
+  if(!r) throw new Error('انقطع الاتصال بالإنترنت أثناء الرفع'+(lastErr&&lastErr.message?' — '+lastErr.message:''));
   const j = await r.json();
   if(j.error==='AUTH'){ NWAuth.relogin(); throw new Error('انتهت مدة الدخول — سجّل دخول ثم أعد الرفع'); }
   if(j.error==='READ_ONLY') throw new Error('صلاحيتك «عرض» فقط — ما تقدر تسجّل محضر');
