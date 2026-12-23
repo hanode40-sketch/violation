@@ -5,7 +5,7 @@
 <script>try{var t=localStorage.getItem('nwTheme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="https://op.nwbus.sa/all-op/auth.js" data-tool="violation"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نورث ويست باص - محضر مخالفة</title>
+<title>نورث ويست باص - محضر مخالفة إدارية</title>
 <style>
   :root {
     --border: #e0e0e0; --border-strong: #bbb; --surface-1: #f7f7f7; --surface-2: #ffffff;
@@ -109,7 +109,7 @@
 
 <div style="display:flex;gap:8px;margin-bottom:1rem">
   <button id="tab-form" class="nw-w" style="flex:1;font-weight:600">محضر جديد</button>
-  <button id="tab-admin" style="flex:1">سجل المحاضر</button>
+  <button id="tab-admin" style="flex:1">سجل المخالفات الإدارية</button>
 </div>
 
 <div id="view-form">
@@ -903,7 +903,7 @@ document.getElementById('submit-form').addEventListener('click', ()=>{
       formOk.textContent='✓ تم حفظ المحضر وتنزيل PDF — جارٍ الرفع لشيت المحاضر... لا تقفل الصفحة حتى تظهر رسالة الرفع';
       return uploadRecord(record, photos, blob).then(
         ()=>{ formOk.textContent='✓ تم حفظ المحضر وتنزيل PDF ورفعه لشيت المحاضر'; },
-        e=>{ formErr.textContent='تم حفظ المحضر وتنزيل PDF، لكن تعذّر رفعه للشيت ('+e.message+'). تقدر تعيد الرفع من «سجل المحاضر».'; formErr.style.display='block'; });
+        e=>{ formErr.textContent='تم حفظ المحضر وتنزيل PDF، لكن تعذّر رفعه للشيت ('+e.message+'). تقدر تعيد الرفع من «سجل المخالفات الإدارية».'; formErr.style.display='block'; });
     })
     .catch(e=>{ formErr.textContent='تم حفظ المحضر لكن تعذر إنشاء PDF: '+e.message; formErr.style.display='block'; });
   idInput.value=''; nameInput.value=''; empIdInput.value=''; statusEl.textContent=''; hideSuggestions();
@@ -1319,7 +1319,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
 
   /* ٢) باقي النصوص: قاموس عربي ← إنجليزي (الأطول أولاً) */
   var D={
-    'محضر مخالفة وعدم اتباع التعليمات':'Violation & Non-Compliance Report','محضر جديد':'New report','سجل المحاضر':'Reports log','اختر الموقع':'Select location',
+    'محضر مخالفة وعدم اتباع التعليمات':'Violation & Non-Compliance Report','محضر جديد':'New report','سجل المخالفات الإدارية':'Reports log','اختر الموقع':'Select location',
     'يُعبّى تلقائياً أو يدوياً':'Auto-filled or entered manually','يُعبّى تلقائياً':'Auto-filled','مثال: ':'e.g. ','اكتب المخالفة الأخرى هنا':'Describe the other violation here',
     'الرجاء اختيار نوع مخالفة واحد على الأقل':'Please select at least one violation type','وصف تفصيلي للمخالفة...':'Detailed description of the violation...',
     'ملاحظات إضافية (اختياري)':'Additional remarks (optional)','اختياري — حتى 4 صور':'optional — up to 4 photos','اختر من القائمة أو اكتب الرقم / الاسم ▾':'Pick from the list or type Iqama / name ▾','اختر من القائمة أو اكتب ▾':'Pick from the list or type ▾','رحلات هذا السائق في تاريخ المحضر (حسب الروستر)':"This driver's trips on the report date (roster)",'كل الرحلات':'All trips','لوحة ':'Plate ',' — الرحلة من روستر ':' — trip from the roster of ',' (تقدر تغيّرها من القائمة)':' (you can change it from the list)','إلزامي — صورة واحدة على الأقل، حتى 4 صور':'required — at least 1 photo, up to 4','الرجاء إضافة صورة واحدة على الأقل للمحضر (صور الحالة)':'Please add at least one photo to the report (Case Photos)','التقاط صورة':'Take photo','من المعرض':'From gallery',
@@ -1340,7 +1340,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
     'تم حفظ المحضر وتنزيل PDF — جارٍ الرفع لشيت المحاضر...':'Report saved and PDF downloaded — uploading to the reports sheet...',
     'تم حفظ المحضر وتنزيل PDF ورفعه لشيت المحاضر':'Report saved, PDF downloaded and uploaded to the reports sheet',
     'تم حفظ المحضر وتنزيل PDF، لكن تعذّر رفعه للشيت (':'Report saved and PDF downloaded, but the upload to the sheet failed (',
-    '). تقدر تعيد الرفع من «سجل المحاضر».':'). You can retry from "Reports log".','تم حفظ المحضر لكن تعذر إنشاء PDF: ':'Report saved, but the PDF could not be created: ',
+    '). تقدر تعيد الرفع من «سجل المخالفات الإدارية».':'). You can retry from "Reports log".','تم حفظ المحضر لكن تعذر إنشاء PDF: ':'Report saved, but the PDF could not be created: ',
     'إقامة: ':'Iqama: ','وظيفي: ':'Emp ID: ','حافلة: ':'Bus: ','غير مرفوع للشيت':'Not uploaded','في الشيت':'In sheet','المخالفة:':'Violation:',
     'الموقع: ':'Location: ','المشرف: ':'Supervisor: ','توقيع السائق':'Driver signature','توقيع المشرف':'Supervisor signature','رفع للشيت':'Upload to sheet',
     'تحميل PDF':'Download PDF','الصور غير متاحة على هذا الجهاز':'Photos not available on this device','جارٍ التجهيز...':'Preparing...','جارٍ الرفع...':'Uploading...',
