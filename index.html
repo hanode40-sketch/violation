@@ -743,6 +743,17 @@ v7Checkbox.addEventListener('change',()=>{
   v7Text.style.display = v7Checkbox.checked ? 'block' : 'none';
 });
 
+// ---------- تعبئة تلقائية من مركز التحكم (مغادرة مبكرة مؤكدة) — تنتقل عبر localStorage (مو الرابط) وتنتهي بعد 10 دقايق ----------
+(function(){ let P=null; try{ P=JSON.parse(localStorage.getItem('nwViolPrefill')||'null'); localStorage.removeItem('nwViolPrefill'); }catch(e){}
+  if(!P||!(Date.now()-P.ts<10*60e3)) return;
+  const set=(id,v)=>{ const e=document.getElementById(id); if(e&&v!=null&&v!==''){ e.value=v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); } };
+  if(P.date) set('report-date',P.date);
+  set('drv-trip',P.trip); set('bus-no',P.bus); set('description-text',P.desc);
+  if(P.other){ v7Checkbox.checked=true; v7Checkbox.dispatchEvent(new Event('change')); v7Text.value=P.other; }
+  let n=0; (function fill(){ if(P.iq&&DRIVER_DB[P.iq]){ idInput.value=P.iq; applyDriverInfo(DRIVER_DB[P.iq]); idInput.dispatchEvent(new Event('nw-picked')); return; }
+    if(P.iq&&++n<40) setTimeout(fill,250); else if(P.iq){ idInput.value=P.iq; idInput.dispatchEvent(new Event('input')); } })();
+})();
+
 // ---------- Signature pads ----------
 function setupSignaturePad(canvasId, clearBtnId){
   const canvas=document.getElementById(canvasId);
