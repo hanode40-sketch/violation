@@ -1305,7 +1305,7 @@ document.getElementById('export-btn').addEventListener('click', async ()=>{
   var lang='ar'; try{ lang=localStorage.getItem('hubLang')==='en'?'en':'ar'; }catch(e){}
   // لو تغيّرت اللغة من الصفحة الرئيسية: نعيد التحميل باللغة الجديدة
   window.addEventListener('storage',function(e){ if(e.key==='hubLang' && (e.newValue==='en'?'en':'ar')!==lang) location.reload(); });
-  if(lang!=='en') return;
+  if(lang!=='en'){ var sa=document.createElement('style'); sa.textContent='.wrap .bilabel>.en,.wrap label>.en,.wrap h2>.en,.wrap h3>.en{display:none!important}'; document.head.appendChild(sa); return; }   // العربي كامل: نخفي الترجمة الإنجليزية جنب العناوين
 
   var root=document.querySelector('.wrap'); if(!root) return;
   document.documentElement.lang='en'; document.documentElement.dir='ltr';
